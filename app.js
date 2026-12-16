@@ -1,5 +1,5 @@
 // Meme cam: make a face, the matching meme appears over it.
-import { FaceLandmarker, FilesetResolver } from "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.2.3/vision_bundle.mjs";
+const LIB = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.2.3";
 
 const $ = (id) => document.getElementById(id);
 const video = $("video"), view = $("view"), ctx = view.getContext("2d");
@@ -23,16 +23,23 @@ let pos = null; // smoothed overlay position
 const chip = (t, on) => { $("chip").textContent = t; $("chip").classList.toggle("on", !!on); };
 
 // ---------- face model ----------
+let useCPU = false;
 async function loadModel() {
-  const files = await FilesetResolver.forVisionTasks("https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.2.3/wasm");
+  const { FaceLandmarker, FilesetResolver } = await import(LIB + "/vision_bundle.mjs");
+  const files = await FilesetResolver.forVisionTasks(LIB + "/wasm");
   const opts = (delegate) => ({
     baseOptions: { modelAssetPath: "https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task", delegate },
     outputFaceBlendshapes: true, runningMode: "VIDEO", numFaces: 1,
   });
-  try { return await FaceLandmarker.createFromOptions(files, opts("GPU")); }
-  catch { return await FaceLandmarker.createFromOptions(files, opts("CPU")); }
+  if (!useCPU) { try { return await FaceLandmarker.createFromOptions(files, opts("GPU")); } catch (e) { console.warn("GPU failed", e); } }
+  return await FaceLandmarker.createFromOptions(files, opts("CPU"));
 }
-const modelReady = loadModel().then((l) => { landmarker = l; if (stream) chip("make a face"); }).catch(() => chip("face detection failed to load"));
+function initModel() {
+  landmarker = null;
+  loadModel().then((l) => { landmarker = l; if (stream) chip("make a face"); })
+    .catch((e) => { console.error(e); chip("face tracking didn't load"); $("startMsg").textContent = "Face tracking didn't load. Check your connection and reload."; });
+}
+initModel();
 
 // ---------- expressions ----------
 function classify(cats) {
@@ -91,7 +98,9 @@ function loop() {
   let face = null;
   if (landmarker && video.currentTime !== lastT) {
     lastT = video.currentTime;
-    const r = landmarker.detectForVideo(video, performance.now());
+    let r;
+    try { r = landmarker.detectForVideo(video, performance.now()); }
+    catch (e) { console.error(e); if (!useCPU) { useCPU = true; initModel(); chip("loading…"); } return; }
     if (r.faceLandmarks?.length) {
       face = r.faceLandmarks[0];
       settle(classify(r.faceBlendshapes[0].categories));
