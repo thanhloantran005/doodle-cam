@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#ffc6e8">
+<meta name="theme-color" content="#1a0b2e">
+<meta name="apple-mobile-web-app-capable" content="yes">
 <title>Sticker booth</title>
 <link rel="icon" href="stickers/star.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -12,54 +13,45 @@
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<div class="sky" aria-hidden="true"></div>
-<main class="wrap">
-  <header class="top">
-    <h1>sticker<br>booth</h1>
-    <p class="tag">♡ snap · pick · keep ♡</p>
+<main class="cam" id="cam">
+  <video id="video" playsinline muted autoplay></video>
+  <canvas id="out" hidden></canvas>
+  <div class="count" id="count" hidden></div>
+  <div class="flash" id="flash"></div>
+
+  <header class="hud">
+    <h1>sticker booth</h1>
+    <span class="chip"><span class="led"></span><span id="status">ready</span></span>
   </header>
 
-  <section class="booth" aria-label="Photo booth">
-    <div class="bar"><span class="led"></span><span id="status">ready</span><span class="led b"></span></div>
+  <div class="start" id="start">
+    <h1 class="big">sticker<br>booth</h1>
+    <button id="startBtn" class="jelly">turn on camera</button>
+    <p id="startMsg">♡ snap · pick · keep ♡</p>
+  </div>
 
-    <div class="screen" id="screen">
-      <video id="video" playsinline muted autoplay></video>
-      <canvas id="out" hidden></canvas>
-      <div class="count" id="count" hidden></div>
-      <div class="flash" id="flash"></div>
-      <div class="start" id="start">
-        <button id="startBtn" class="jelly">turn on camera</button>
-        <p id="startMsg">or pick a photo below</p>
-      </div>
-    </div>
-
+  <footer class="dock">
+    <p class="msg" id="msg" role="status"></p>
     <div class="picks" id="picks" hidden></div>
 
     <div class="controls" id="liveCtl">
-      <button id="flip" class="chrome" aria-label="Switch camera">flip</button>
-      <button id="shutter" class="shutter" aria-label="Take photo" disabled><span>♡</span></button>
       <label class="chrome" for="pick">photo<input type="file" id="pick" accept="image/*"></label>
+      <button id="shutter" class="shutter" aria-label="Take photo" disabled><span>♡</span></button>
+      <button id="flip" class="chrome" aria-label="Switch camera">flip</button>
     </div>
 
     <div class="controls" id="pickCtl" hidden>
       <button id="retake" class="chrome">retake</button>
-      <button id="keep" class="jelly">keep this ♡</button>
+      <button id="keep" class="jelly">keep ♡</button>
       <button id="shuffle" class="chrome">shuffle</button>
     </div>
 
     <div class="controls" id="doneCtl" hidden>
-      <button id="again" class="chrome">new pic</button>
-      <a id="save" class="jelly" download="sticker-booth.png">save ↓</a>
       <button id="change" class="chrome">re-pick</button>
+      <a id="save" class="jelly" download="sticker-booth.png">save ↓</a>
+      <button id="again" class="chrome">new pic</button>
     </div>
-  </section>
-
-  <p class="msg" id="msg" role="status"></p>
-
-  <section id="albumBox" hidden>
-    <h2>kept pics</h2>
-    <div class="album" id="album"></div>
-  </section>
+  </footer>
 </main>
 <script src="app.js"></script>
 </body>
