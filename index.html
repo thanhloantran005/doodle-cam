@@ -65,10 +65,13 @@
 <dialog id="settings">
   <form method="dialog" id="setForm">
     <h2>Settings</h2>
-    <p>Without a key, Doodle cam uses its built-in sketch filter. Add an Anthropic API key and Claude draws each doodle for you instead, which looks much cuter. Get a key at <a href="https://console.anthropic.com/settings/keys" target="_blank" rel="noopener">console.anthropic.com</a>.</p>
-    <label for="key">Anthropic API key</label>
+    <p>Without a key, Doodle cam uses its free built-in sketch filter. Add a key and AI redraws each photo for you instead.</p>
+    <label for="gkey">Gemini API key (best, does crayon scribbles)</label>
+    <input id="gkey" type="password" autocomplete="off" placeholder="AIza...">
+    <p class="small">Get one at <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com</a>. About 7 cents a doodle.</p>
+    <label for="key">Anthropic API key (line doodles only)</label>
     <input id="key" type="password" autocomplete="off" placeholder="sk-ant-...">
-    <p class="small">Your key stays on this device only, saved in this browser. Each doodle costs a few cents.</p>
+    <p class="small">Get one at <a href="https://console.anthropic.com/settings/keys" target="_blank" rel="noopener">console.anthropic.com</a>. If both are filled in, Gemini is used. Keys stay on this device only, saved in this browser.</p>
     <label class="check"><input type="checkbox" id="thick" checked> Extra thick lines</label>
     <div class="row end">
       <button type="button" id="clearKey">Remove key</button>

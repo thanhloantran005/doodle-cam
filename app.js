@@ -6,12 +6,20 @@ const store = {
   set: (k, v) => { try { v ? localStorage.setItem(k, v) : localStorage.removeItem(k); } catch {} },
 };
 
+const LINE = "Black ink on plain white paper, thick rounded marker strokes, slightly wobbly hand-drawn lines with small gaps where lines meet, no shading, no colour, no background";
 const styles = [
-  { id: "cute", name: "Cute", note: "chibi style: big round head, tiny body, small solid oval dot eyes, tiny dot nose, a short flat or tiny curved mouth, simplified hair as a few flowing outline strokes with 2-4 strand lines for bangs" },
-  { id: "min", name: "Super simple", note: "as few strokes as possible, very minimal, like a 10-second doodle, still recognisable" },
-  { id: "detail", name: "More detail", note: "a bit more detail: clothing folds, accessories, a hint of background objects, but still a clean thick-line doodle" },
+  { id: "cute", name: "Cute doodle",
+    note: "chibi style: big round head, tiny body, small solid oval dot eyes, tiny dot nose, a short flat or tiny curved mouth, simplified hair as a few flowing outline strokes with 2-4 strand lines for bangs",
+    gem: `Redraw this photo as a cute minimalist doodle. ${LINE}. People become chibi characters from about the shoulders up: big round head, small solid oval dot eyes, a tiny dot nose, a tiny short mouth, hair drawn as a few flowing outline strokes with 2-4 strand lines for bangs. Keep each person's hairstyle, glasses, hats and clothing details so they are recognisable. Pets and objects get the same cute treatment. Square image.` },
+  { id: "scribble", name: "Crayon scribble",
+    note: "chibi style with dot eyes and simple shapes",
+    gem: "Redraw this photo as if a 5-year-old drew it with wax crayons on white paper. Messy scribbled colour fills, wobbly outlines, stick-like arms and legs, round faces with big black dot eyes and a little red smile, scribbled sky and ground in matching colours. Keep the same people, animals and objects in the same places with their real colours (hair, clothes, toys). Visible crayon texture, bright and joyful. Square image." },
+  { id: "min", name: "Super simple",
+    note: "as few strokes as possible, very minimal, like a 10-second doodle, still recognisable",
+    gem: `Redraw this photo as a super minimal 10-second doodle with as few strokes as possible, still recognisable. ${LINE}. Faces get dot eyes and a tiny mouth. Square image.` },
 ];
 let style = store.get("style") || "cute";
+if (!["cute", "scribble", "min"].includes(style)) style = "cute";
 let facing = "user";
 let stream = null;
 let busy = false;
@@ -22,9 +30,10 @@ const work = document.createElement("canvas"), wctx = work.getContext("2d", { wi
 
 // ---------- UI bits ----------
 const say = (t, err) => { $("msg").textContent = t || ""; $("msg").className = "msg" + (err ? " err" : ""); };
-const hasKey = () => !!store.get("apiKey");
+const hasKey = () => !!store.get("apiKey") || !!store.get("gemKey");
+const engine = () => (store.get("gemKey") ? "gemini" : store.get("apiKey") ? "claude" : "sketch");
 const thick = () => store.get("thin") !== "1";
-function renderMode() { $("modeTag").textContent = stream && $("result").hidden ? (hasKey() ? "Claude mode" : "Sketch mode") : ""; }
+function renderMode() { $("modeTag").textContent = stream && $("result").hidden ? ({ gemini: "Gemini mode", claude: "Claude mode", sketch: "Sketch mode" })[engine()] : ""; }
 
 $("opts").innerHTML = styles.map((s) => `<button class="chip" data-s="${s.id}" aria-pressed="${s.id === style}">${s.name}</button>`).join("");
 $("opts").addEventListener("click", (e) => {
@@ -157,6 +166,26 @@ async function askClaude(jpegB64) {
   return JSON.parse(m[0]);
 }
 
+async function askGemini(jpegB64) {
+  const res = await fetch("https://generativelanguage.googleapis.com/v1/models/gemini-3.1-flash-image:generateContent", {
+    method: "POST",
+    headers: { "x-goog-api-key": store.get("gemKey"), "Content-Type": "application/json" },
+    body: JSON.stringify({ contents: [{ parts: [
+      { text: styles.find((s) => s.id === style).gem },
+      { inline_data: { mime_type: "image/jpeg", data: jpegB64 } },
+    ] }] }),
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    const e = new Error(res.status === 400 || res.status === 403 ? "That Gemini key didn't work. Check it in settings." : data?.error?.message || "Gemini had a problem. Try again?");
+    e.status = res.status === 429 ? 429 : 0; throw e;
+  }
+  const parts = data?.candidates?.[0]?.content?.parts || [];
+  const img = parts.filter((p) => !p.thought).map((p) => p.inline_data || p.inlineData).filter(Boolean).pop();
+  if (!img?.data) throw new Error("Gemini didn't send a picture back. Try another photo?");
+  return `data:${img.mime_type || img.mimeType || "image/png"};base64,${img.data}`;
+}
+
 const safeD = (d) => (typeof d === "string" && d.length < 4000 && /^[MLCQSAZmlcqsaz0-9\s,.\-eE]+$/.test(d) ? d : null);
 const num = (v) => (Number.isFinite(+v) ? Math.max(-50, Math.min(450, +v)) : null);
 
@@ -213,11 +242,14 @@ async function process(srcCanvas) {
       const small = document.createElement("canvas"); small.width = small.height = 768;
       small.getContext("2d").drawImage(srcCanvas, 0, 0, 768, 768);
       const b64 = small.toDataURL("image/jpeg", 0.85).split(",")[1];
+      if (engine() === "gemini") { png = await askGemini(b64); }
+      else {
       const data = await askClaude(b64);
       const svg = buildSvg(data);
       if (!svg) throw new Error("Claude couldn't find something to draw. Try another photo?");
       png = await svgToPng(svg);
       title = typeof data.title === "string" ? data.title.slice(0, 60) : "";
+      }
     } else {
       const c = document.createElement("canvas"), ctx = c.getContext("2d", { willReadFrequently: true });
       c.width = c.height = 720; ctx.drawImage(srcCanvas, 0, 0, 720, 720);
@@ -229,7 +261,7 @@ async function process(srcCanvas) {
     shots.unshift({ png, title, at: new Date() }); renderRoll();
   } catch (e) {
     const s = e?.status;
-    say(s === 401 ? "That API key didn't work. Check it in settings." : s === 429 ? "Too many doodles at once. Wait a minute and try again." : e?.message || "Something went wrong. Try again?", true);
+    say(s === 401 ? "That Anthropic key didn't work. Check it in settings." : s === 429 ? "Too many doodles at once. Wait a minute and try again." : e?.message || "Something went wrong. Try again?", true);
   } finally {
     busy = false; $("busy").hidden = true; $("shutter").disabled = !stream;
   }
@@ -271,14 +303,15 @@ function renderRoll() {
 }
 
 // ---------- Settings ----------
-$("gear").onclick = () => { $("key").value = store.get("apiKey"); $("thick").checked = thick(); $("settings").showModal(); };
+$("gear").onclick = () => { $("key").value = store.get("apiKey"); $("gkey").value = store.get("gemKey"); $("thick").checked = thick(); $("settings").showModal(); };
 $("setForm").addEventListener("submit", () => {
   store.set("apiKey", $("key").value.trim());
+  store.set("gemKey", $("gkey").value.trim());
   store.set("thin", $("thick").checked ? "" : "1");
   renderMode();
-  say(hasKey() ? "Claude mode is on. Snap a photo!" : "Using the built-in sketch filter.");
+  say({ gemini: "Gemini mode is on. Snap a photo!", claude: "Claude mode is on. Snap a photo!", sketch: "Using the built-in sketch filter." }[engine()]);
 });
-$("clearKey").onclick = () => { $("key").value = ""; };
+$("clearKey").onclick = () => { $("key").value = ""; $("gkey").value = ""; };
 
 renderMode();
 // Start right away if the camera was already allowed before.
