@@ -1,9 +1,9 @@
-# Doodle cam
+# Sticker booth
 
-A little camera web app that turns what it sees into a cute black-ink doodle.
+A Y2K photo booth in the browser. Snap a photo (3-2-1 countdown) or pick one from your camera roll, and it makes three different sticker layouts: **corners**, **cluster** and **sprinkle**. Pick your favourite, keep it, and save it as a print.
 
-- **Sketch mode** (no setup): a built-in filter turns the live camera into thick doodle lines, right in the browser.
-- **Gemini mode**: add a Gemini API key in settings and Gemini redraws each photo as an image: cute doodle, crayon scribble, or super simple.
-- **Claude mode**: add an Anthropic API key in settings (the gear icon) and Claude redraws each photo as a hand-drawn doodle. The key is saved only in your browser.
+- Plain HTML, CSS and JavaScript (`index.html`, `style.css`, `app.js`). Stickers live in `stickers/`.
+- Everything runs on your device. No photos are uploaded anywhere.
+- Hosted on GitHub Pages; the camera needs https, which Pages provides.
 
-It's plain HTML, CSS and JavaScript (`index.html`, `style.css`, `app.js`), hosted on GitHub Pages. The camera needs https, which GitHub Pages provides.
+To add a sticker: drop a transparent PNG into `stickers/` and add its name to `NAMES` in `app.js`.

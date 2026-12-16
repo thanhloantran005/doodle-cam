@@ -3,83 +3,64 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#ffd9e4">
-<title>Doodle cam</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Crect x=%228%22 y=%2224%22 width=%2284%22 height=%2264%22 rx=%2216%22 fill=%22%23ff4f87%22 stroke=%22%23111%22 stroke-width=%228%22/%3E%3Ccircle cx=%2250%22 cy=%2256%22 r=%2216%22 fill=%22%23fff%22 stroke=%22%23111%22 stroke-width=%228%22/%3E%3C/svg%3E">
+<meta name="theme-color" content="#ffc6e8">
+<title>Sticker booth</title>
+<link rel="icon" href="stickers/star.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rubik+Bubbles&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
+<div class="sky" aria-hidden="true"></div>
 <main class="wrap">
   <header class="top">
-    <div>
-      <h1>Doodle cam</h1>
-      <p class="sub">Point, snap, get a cute little doodle.</p>
-    </div>
-    <button id="gear" class="icon" aria-label="Settings">
-      <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/></svg>
-    </button>
+    <h1>sticker<br>booth</h1>
+    <p class="tag">♡ snap · pick · keep ♡</p>
   </header>
 
-  <section class="cam" aria-label="Camera">
-    <span class="lens" aria-hidden="true"></span>
-    <div class="view" id="view">
+  <section class="booth" aria-label="Photo booth">
+    <div class="bar"><span class="led"></span><span id="status">ready</span><span class="led b"></span></div>
+
+    <div class="screen" id="screen">
       <video id="video" playsinline muted autoplay></video>
-      <canvas id="live" aria-label="Live doodle preview"></canvas>
-      <div class="result" id="result" hidden></div>
+      <canvas id="out" hidden></canvas>
+      <div class="count" id="count" hidden></div>
       <div class="flash" id="flash"></div>
-      <div class="busy" id="busy" hidden>
-        <div>
-          <svg class="pen" viewBox="0 0 60 60" fill="none" stroke="#111" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 48l6-16 26-26 10 10-26 26z"/><path d="M38 12l10 10"/></svg>
-          <b>doodling…</b>this takes a few seconds
-        </div>
-      </div>
       <div class="start" id="start">
-        <button id="startBtn" class="big">Turn on camera</button>
-        <p id="startMsg"></p>
+        <button id="startBtn" class="jelly">turn on camera</button>
+        <p id="startMsg">or pick a photo below</p>
       </div>
-      <span class="mode" id="modeTag"></span>
     </div>
 
-    <div class="row">
-      <button id="flip" aria-label="Switch camera">
-        <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9a8 8 0 0 1 14-3l2 2M20 15a8 8 0 0 1-14 3l-2-2"/><path d="M20 4v4h-4M4 20v-4h4"/></svg>
-      </button>
-      <button id="back" aria-label="Back to camera" hidden>Back</button>
-      <button class="shutter" id="shutter" aria-label="Take a photo" disabled></button>
-      <label class="btn" id="pickLbl" for="pick" title="Pick from your photos">Photos<input type="file" id="pick" accept="image/*"></label>
+    <div class="picks" id="picks" hidden></div>
+
+    <div class="controls" id="liveCtl">
+      <button id="flip" class="chrome" aria-label="Switch camera">flip</button>
+      <button id="shutter" class="shutter" aria-label="Take photo" disabled><span>♡</span></button>
+      <label class="chrome" for="pick">photo<input type="file" id="pick" accept="image/*"></label>
+    </div>
+
+    <div class="controls" id="pickCtl" hidden>
+      <button id="retake" class="chrome">retake</button>
+      <button id="keep" class="jelly">keep this ♡</button>
+      <button id="shuffle" class="chrome">shuffle</button>
+    </div>
+
+    <div class="controls" id="doneCtl" hidden>
+      <button id="again" class="chrome">new pic</button>
+      <a id="save" class="jelly" download="sticker-booth.png">save ↓</a>
+      <button id="change" class="chrome">re-pick</button>
     </div>
   </section>
 
   <p class="msg" id="msg" role="status"></p>
 
-  <div class="opts" id="opts" role="group" aria-label="Doodle style"></div>
-
-  <section id="rollBox" hidden>
-    <h2>Your doodles</h2>
-    <div class="roll" id="roll"></div>
+  <section id="albumBox" hidden>
+    <h2>kept pics</h2>
+    <div class="album" id="album"></div>
   </section>
 </main>
-
-<dialog id="settings">
-  <form method="dialog" id="setForm">
-    <h2>Settings</h2>
-    <p>Without a key, Doodle cam uses its free built-in sketch filter. Add a key and AI redraws each photo for you instead.</p>
-    <label for="gkey">Gemini API key (best, does crayon scribbles)</label>
-    <input id="gkey" type="password" autocomplete="off" placeholder="AIza...">
-    <p class="small">Get one at <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com</a>. About 7 cents a doodle.</p>
-    <label for="key">Anthropic API key (line doodles only)</label>
-    <input id="key" type="password" autocomplete="off" placeholder="sk-ant-...">
-    <p class="small">Get one at <a href="https://console.anthropic.com/settings/keys" target="_blank" rel="noopener">console.anthropic.com</a>. If both are filled in, Gemini is used. Keys stay on this device only, saved in this browser.</p>
-    <label class="check"><input type="checkbox" id="thick" checked> Extra thick lines</label>
-    <div class="row end">
-      <button type="button" id="clearKey">Remove key</button>
-      <button value="ok" class="primary">Save</button>
-    </div>
-  </form>
-</dialog>
-
-<script type="module" src="app.js"></script>
+<script src="app.js"></script>
 </body>
 </html>
