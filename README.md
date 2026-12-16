@@ -1,6 +1,6 @@
 # Meme cam
 
-Make a face and the matching meme pops up over it, live.
+Make a face, hold it for 2 seconds, and the matching meme pops up over it, live.
 
 | Face | Meme |
 |---|---|

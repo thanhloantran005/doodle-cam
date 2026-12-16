@@ -12,12 +12,13 @@ const MEMES = [
   { id: "sideeye", file: "monkey", label: "side-eye", hint: "look sideways" },
   { id: "angry", file: "fist", label: "angry", hint: "frown" },
 ];
-for (const m of MEMES) { m.img = new Image(); m.img.src = `memes/${m.file}.png`; }
+for (const m of MEMES) { m.img = new Image(); m.img.src = `memes/full/${m.file}.jpg`; }
+const HOLD = 2000; // ms to hold a face before its meme shows
 
 $("legend").innerHTML = MEMES.map((m) => `<li id="lg-${m.id}"><img src="memes/${m.file}.png" alt="">${m.hint}</li>`).join("");
 
 let landmarker = null, stream = null, facing = "user", running = false, frozen = false;
-let shown = null, candidate = null, streak = 0, popAt = 0;
+let shown = null, candidate = null, streak = 0, popAt = 0, pending = null, pendingAt = 0;
 let pos = null; // smoothed overlay position
 
 const chip = (t, on) => { $("chip").textContent = t; $("chip").classList.toggle("on", !!on); };
@@ -56,15 +57,25 @@ function classify(cats) {
   return null;
 }
 
+function setShown(id) {
+  shown = id; popAt = performance.now();
+  for (const m of MEMES) $("lg-" + m.id).classList.toggle("on", m.id === shown);
+  const m = MEMES.find((x) => x.id === shown);
+  chip(m ? m.label + "!" : "make a face", !!m);
+}
+
 function settle(label) {
   if (label === candidate) streak++; else { candidate = label; streak = 1; }
-  const need = label ? 3 : 8; // switch on fast, switch off slowly
-  if (streak >= need && label !== shown) {
-    shown = label; popAt = performance.now();
-    for (const m of MEMES) $("lg-" + m.id).classList.toggle("on", m.id === shown);
-    const m = MEMES.find((x) => x.id === shown);
-    chip(m ? m.label + "!" : "make a face", !!m);
+  if (!label) {
+    if (streak >= 8 && (shown || pending)) { pending = null; setShown(null); }
+    return;
   }
+  if (streak < 3 || label === shown) return;
+  const now = performance.now();
+  if (pending !== label) { pending = label; pendingAt = now; }
+  const left = HOLD - (now - pendingAt);
+  if (left <= 0) { pending = null; setShown(label); }
+  else if (!shown) chip(`${MEMES.find((x) => x.id === label).label}… ${Math.ceil(left / 1000)}`);
 }
 
 // ---------- camera + render loop ----------
@@ -116,12 +127,16 @@ function loop() {
     pos = pos ? { x: pos.x + (target.x - pos.x) * 0.5, y: pos.y + (target.y - pos.y) * 0.5, s: pos.s + (target.s - pos.s) * 0.4, r: pos.r + (target.r - pos.r) * 0.4 } : target;
   }
   const m = MEMES.find((x) => x.id === shown);
-  if (m && pos && m.img.complete) {
-    const t = Math.min(1, (performance.now() - popAt) / 180), pop = 0.6 + 0.4 * (1 - (1 - t) ** 3);
-    const s = pos.s * pop;
+  if (m && pos && m.img.complete && m.img.naturalWidth) {
+    const t = Math.min(1, (performance.now() - popAt) / 200), pop = 0.6 + 0.4 * (1 - (1 - t) ** 3);
+    const iw = m.img.naturalWidth, ih = m.img.naturalHeight;
+    const w = pos.s * 1.25 * pop, h = w * ih / iw, b = w * 0.025, r = w * 0.06;
     ctx.save(); ctx.translate(pos.x, pos.y); ctx.rotate(pos.r);
-    ctx.shadowColor = "#0008"; ctx.shadowBlur = s * 0.06; ctx.shadowOffsetY = s * 0.02;
-    ctx.drawImage(m.img, -s / 2, -s / 2, s, s); ctx.restore();
+    ctx.shadowColor = "#0009"; ctx.shadowBlur = w * 0.06; ctx.shadowOffsetY = w * 0.02;
+    ctx.beginPath(); ctx.roundRect(-w / 2 - b, -h / 2 - b, w + 2 * b, h + 2 * b, r + b); ctx.fillStyle = "#fff"; ctx.fill();
+    ctx.shadowColor = "transparent";
+    ctx.beginPath(); ctx.roundRect(-w / 2, -h / 2, w, h, r); ctx.clip();
+    ctx.drawImage(m.img, -w / 2, -h / 2, w, h); ctx.restore();
   }
 }
 
