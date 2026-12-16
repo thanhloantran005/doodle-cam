@@ -3,56 +3,47 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#1a0b2e">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<title>Sticker booth</title>
-<link rel="icon" href="stickers/star.png">
+<meta name="theme-color" content="#111111">
+<title>Meme cam</title>
+<link rel="icon" href="memes/turtle.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Rubik+Bubbles&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <main class="cam" id="cam">
   <video id="video" playsinline muted autoplay></video>
-  <canvas id="out" hidden></canvas>
-  <div class="count" id="count" hidden></div>
+  <canvas id="view"></canvas>
+  <img id="shot" alt="Your meme photo" hidden>
   <div class="flash" id="flash"></div>
 
   <header class="hud">
-    <h1>sticker booth</h1>
-    <span class="chip"><span class="led"></span><span id="status">ready</span></span>
+    <h1>meme cam</h1>
+    <span class="chip" id="chip">loading…</span>
   </header>
 
   <div class="start" id="start">
-    <h1 class="big">sticker<br>booth</h1>
-    <button id="startBtn" class="jelly">turn on camera</button>
-    <p id="startMsg">♡ snap · pick · keep ♡</p>
+    <h1 class="big">meme<br>cam</h1>
+    <p>Make a face. Get a meme.</p>
+    <button id="startBtn" class="main">Turn on camera</button>
+    <p class="small" id="startMsg"></p>
   </div>
 
   <footer class="dock">
-    <p class="msg" id="msg" role="status"></p>
-    <div class="picks" id="picks" hidden></div>
-
+    <ul class="legend" id="legend"></ul>
     <div class="controls" id="liveCtl">
-      <label class="chrome" for="pick">photo<input type="file" id="pick" accept="image/*"></label>
-      <button id="shutter" class="shutter" aria-label="Take photo" disabled><span>♡</span></button>
-      <button id="flip" class="chrome" aria-label="Switch camera">flip</button>
+      <span></span>
+      <button id="shutter" class="shutter" aria-label="Take photo" disabled></button>
+      <button id="flip" class="ghost" aria-label="Switch camera">Flip</button>
     </div>
-
-    <div class="controls" id="pickCtl" hidden>
-      <button id="retake" class="chrome">retake</button>
-      <button id="keep" class="jelly">keep ♡</button>
-      <button id="shuffle" class="chrome">shuffle</button>
-    </div>
-
     <div class="controls" id="doneCtl" hidden>
-      <button id="change" class="chrome">re-pick</button>
-      <a id="save" class="jelly" download="sticker-booth.png">save ↓</a>
-      <button id="again" class="chrome">new pic</button>
+      <button id="retake" class="ghost">Retake</button>
+      <a id="save" class="main" download="meme-cam.png">Save</a>
+      <span></span>
     </div>
   </footer>
 </main>
-<script src="app.js"></script>
+<script type="module" src="app.js"></script>
 </body>
 </html>

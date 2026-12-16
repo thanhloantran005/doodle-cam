@@ -1,9 +1,17 @@
-# Sticker booth
+# Meme cam
 
-A full-screen Y2K photo booth in the browser. Snap a photo (3-2-1 countdown) or pick one from your camera roll, and it makes three different sticker layouts: **corners**, **cluster** and **sprinkle**. Pick your favourite, keep it, and save it. Stickers go right on the photo, with a digicam-style date stamp.
+Make a face and the matching meme pops up over it, live.
 
-- Plain HTML, CSS and JavaScript (`index.html`, `style.css`, `app.js`). Stickers live in `stickers/`.
-- Everything runs on your device. No photos are uploaded anywhere.
-- Hosted on GitHub Pages; the camera needs https, which Pages provides.
+| Face | Meme |
+|---|---|
+| Open mouth / wide eyes | Wide-eyed turtle |
+| Big smile | Cat with paws up |
+| Half-closed eyes | Unimpressed fox |
+| Looking sideways | Side-eye puppet |
+| Frown | Clenched fist |
 
-To add a sticker: drop a transparent PNG into `stickers/` and add its name to `NAMES` in `app.js`.
+Tap the shutter to freeze the shot, then Save.
+
+Face tracking runs entirely in your browser with Google's MediaPipe Face Landmarker (loaded from jsDelivr). No photos are uploaded.
+
+Plain HTML, CSS and JavaScript (`index.html`, `style.css`, `app.js`). Meme stickers live in `memes/`. To tune what counts as each face, edit `classify()` in `app.js`.
